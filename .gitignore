@@ -1,0 +1,22 @@
+# Python virtual environment
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Airflow logs
+logs/
+**/logs/
+
+# Airflow local configuration
+airflow.cfg
+
+# Environment variables and secrets
+.env
+.env.*
+
+# Local databases
+airflow.db
+*.sqlite
