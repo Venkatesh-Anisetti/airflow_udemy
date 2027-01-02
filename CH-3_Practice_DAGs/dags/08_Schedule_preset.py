@@ -1,9 +1,15 @@
+
 from airflow.sdk import dag, task
 from airflow.providers.standard.operators.bash import BashOperator
 
+from datetime import datetime
 
-@dag
-def kwargs_dag():
+@dag(
+        start_date = datetime(2026,12,27),
+        schedule = "@daily",
+        catchup = False
+)
+def schedule_preset():
 
     @task.python
     def fetch_data(**kwargs):
@@ -30,6 +36,8 @@ def kwargs_dag():
     # Doing the same Bash task in modern way using @task.bash decorator
     @task.bash
     def bash_task_with_xcom():
+        # ti = kwargs['ti'] # You can't refer any python variable in the bash task. You can only refer to the XCom values using Jinja templating.
+        # # Inside {{..}} accepts only runtime variables and Jinja templating. You can't refer any python variable in the bash task.
         return "echo 'This is a Bash task! The fetched data is {{ ti.xcom_pull(key='api_data', task_ids='fetch_data') }}'"
 
     # Creating the task instances in the DAG
@@ -40,4 +48,4 @@ def kwargs_dag():
     # Defining the order of execution of the tasks in the DAG
     fetch_task >> process_task >> bash_task_with_xcom_task
 
-kwargs_dag()
+schedule_preset()
